@@ -25,7 +25,9 @@ self.addEventListener('push', (event) => {
   const title = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : 'Qataclism';
   const body = typeof data.body === 'string' ? data.body : '';
   const tag = typeof data.tag === 'string' && data.tag ? data.tag : 'qataclism-notification';
-  const targetUrl = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/';
+  const isSafeRelativeUrl = (value) =>
+    typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !value.includes('\\');
+  const targetUrl = isSafeRelativeUrl(data.url) ? data.url : '/';
 
   const options = {
     body,
@@ -49,7 +51,12 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const payload = event.notification.data || {};
   const targetUrl =
-    typeof payload.url === 'string' && payload.url.startsWith('/') ? payload.url : '/';
+    typeof payload.url === 'string' &&
+    payload.url.startsWith('/') &&
+    !payload.url.startsWith('//') &&
+    !payload.url.includes('\\')
+      ? payload.url
+      : '/';
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
